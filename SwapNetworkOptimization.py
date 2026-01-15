@@ -78,7 +78,7 @@ def index_of_min_value(lst:list) -> int:
     """
     
     if not lst:
-        return None  # Return None if the list is empty
+        return None 
     min_value = min(lst)
     return lst.index(min_value)
 
@@ -156,7 +156,6 @@ def Graph_Morphing_Kswaps_explicit(Graph:nx.graph, current_labeling:list, SwapHi
     
     mappingf = {new_label: old_label for new_label, old_label in enumerate(new_labeling)} #Relabel the graph with final labeling, with respect to the initial labeling
     Graph_Final = nx.relabel_nodes(Graph, mappingf)
-    # adj_matrix = labeled_adjacency_matrix(Graph_Final)
     
     return deepcopy(SwapHist), deepcopy(Graph_Final), deepcopy(new_labeling)  #Return a edited morphing of the initial SwapHist, and the associated new_labeling to respect to current_labeling input
 
@@ -229,10 +228,10 @@ class SimulatedAnnealing_Kswaps:
         self.Kswaps=Kswaps #Max amount of swaps per node
         self.ExponentCost=ExponentCost
         
-        if InteractionHistroyMatrix is None: #The interaction matrix keeps track of the already interacted nodes
+        if InteractionHistroyMatrix is None: 
             Builder_InteractionMatrix=np.ones((self.Nnodes, self.Nnodes), dtype=int)
             np.fill_diagonal(Builder_InteractionMatrix, 0)
-            AdjMatrix = labeled_adjacency_matrix(graph) #np.array(nx.adjacency_matrix(graph).todense())
+            AdjMatrix = labeled_adjacency_matrix(graph) 
             HistroyMatrix = Builder_InteractionMatrix-AdjMatrix
             HistroyMatrix[HistroyMatrix < 0] = 0
             self.InteractionHistroyMatrix = HistroyMatrix 
@@ -241,7 +240,7 @@ class SimulatedAnnealing_Kswaps:
         
         self.New_InteractionHistroyMatrix = None
         
-        if Swap_Hist is None: #This keeps track of the swaps along the annealing
+        if Swap_Hist is None: 
             self.Swap_Hist=[[] for i in range(Kswaps)]
         else:
             self.Swap_Hist=Swap_Hist
@@ -276,12 +275,10 @@ class SimulatedAnnealing_Kswaps:
     
     def acceptance_probability(self, candidate_Cost):
         deltaCost = candidate_Cost - self.curr_Cost
-        if deltaCost < 0: ##<= ??
+        if deltaCost < 0: 
             return 1
         else:
             return np.exp(-deltaCost / self.Temperature)
-        # return min(np.exp(-(candidate_Cost - self.curr_Cost) / self.Temperature),1)
-    
     
     def accept(self, candidate, new_labeling, NewSwapHistoryy):
         
@@ -390,11 +387,10 @@ def NN_FullOptimization_Kswaps(graph,Iterations=20,Annealings_Per_Step=5, Niter=
     ConvergedGraphsList=[graph]
     ConvergedLabelingsList=[[i for i in range(len(graph.nodes()))]]
     Costs_Hist=[]
-    # InteractionHistroyMatrix=None
     Nnodes=len(graph.nodes)
     Builder_InteractionMatrix=np.ones((Nnodes,Nnodes), dtype=int)
     np.fill_diagonal(Builder_InteractionMatrix, 0)
-    AdjMatrix = labeled_adjacency_matrix(graph) #np.array(nx.adjacency_matrix(graph).todense())
+    AdjMatrix = labeled_adjacency_matrix(graph) 
     HistroyMatrix = Builder_InteractionMatrix-AdjMatrix
     HistroyMatrix[HistroyMatrix < 0] = 0
     InteractionHistroyMatrix = HistroyMatrix 
@@ -426,7 +422,7 @@ def NN_FullOptimization_Kswaps(graph,Iterations=20,Annealings_Per_Step=5, Niter=
         best_index=index_of_min_value(Costs_List)
         
         ConvergedGraphsList.append(deepcopy(Annealer_List[best_index].best_solution))
-        InteractionHistroyMatrix=Annealer_List[best_index].New_InteractionHistroyMatrix #self.New_InteractionHistroyMatrix=NewHistroyMatrix
+        InteractionHistroyMatrix=Annealer_List[best_index].New_InteractionHistroyMatrix
         if InteractionHistroyMatrix is None:
             InteractionHistroyMatrix=np.zeros((graph.number_of_nodes(), graph.number_of_nodes()), dtype=int)
 
@@ -434,7 +430,6 @@ def NN_FullOptimization_Kswaps(graph,Iterations=20,Annealings_Per_Step=5, Niter=
         Costs_Hist.append(deepcopy(Annealer_List[best_index].min_Cost))
         Annealer_History.append(deepcopy(Annealer_List[best_index]))
         ConvergedLabelingsList.append(deepcopy(Annealer_List[best_index].Best_labeling))
-        # graph = Annealer_List[best_index].best_solution
         
         if Verbose==True:
             print('-> End of iteration {}. Current Cost = {}'.format(i+1, Annealer_List[best_index].min_Cost))
@@ -446,12 +441,6 @@ def NN_FullOptimization_Kswaps(graph,Iterations=20,Annealings_Per_Step=5, Niter=
             print('Current graph:')
             plt.show()
 
-        # self.New_InteractionHistroyMatrix=NewHistroyMatrix    
-        # self.min_Cost = candidate_Cost
-        #     self.best_solution = deepcopy(candidate)
-        #     self.Best_distances= NewDistanceMatrix
-        #     self.best_swap= deepcopy(NewSwapHistoryy)
-        #     self.Best_labeling=new_labeling
         if Annealer_List[best_index].min_Cost == 0:
             break
         
