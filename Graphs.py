@@ -147,20 +147,16 @@ def create_hex_triangular_grid(
     if n < 1:
         raise ValueError("n must be >= 1.")
 
-    # --- hex helpers (axial coords) ---
     def hex_distance(q, r):
         s = -q - r
         return (abs(q) + abs(r) + abs(s)) // 2
 
-    # 6 neighbor directions in axial coords
     dirs = [(1, 0), (0, 1), (-1, 1), (-1, 0), (0, -1), (1, -1)]
 
-    # minimal radius R s.t. 1 + 3R(R+1) >= n
     R = 0
     while 1 + 3 * R * (R + 1) < n:
         R += 1
 
-    # generate all nodes in the full hex of radius R
     coords = []
     for q in range(-R, R + 1):
         r_min = max(-R, -q - R)
@@ -168,14 +164,11 @@ def create_hex_triangular_grid(
         for r in range(r_min, r_max + 1):
             coords.append((q, r))
 
-    # positions for plotting: equilateral-triangle embedding
-    # (this makes neighbor edges look uniform)
     def axial_to_xy(q, r):
         x = q + 0.5 * r
         y = (math.sqrt(3) / 2) * r
         return (x, y)
 
-    # sort by (distance from center, angle) to pick a compact "disk" of size n
     def angle_of(q, r):
         x, y = axial_to_xy(q, r)
         return math.atan2(y, x)
@@ -184,15 +177,11 @@ def create_hex_triangular_grid(
     kept_coords = coords_sorted[:n]
     kept_set = set(kept_coords)
 
-    # assign node ids
     if relabel:
         id_of = {qr: i for i, qr in enumerate(kept_coords)}
     else:
-        # if not relabeling, use a stable integer encoding for (q,r)
-        # (still unique) but most people prefer relabel=True
         id_of = {qr: (qr[0] + 10_000) * 100_000 + (qr[1] + 10_000) for qr in kept_coords}
 
-    # build edges among kept nodes (6-neighbor connectivity)
     edges = set()
     for (q, r) in kept_coords:
         u = id_of[(q, r)]
@@ -204,7 +193,6 @@ def create_hex_triangular_grid(
 
     edges = sorted(edges)
 
-    # meta: coords + positions by node id
     node_to_coord = {id_of[qr]: qr for qr in kept_coords}
     pos = {id_of[qr]: axial_to_xy(*qr) for qr in kept_coords}
 
